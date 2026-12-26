@@ -57,6 +57,109 @@ OIDC is used only by the manual live-read job.
 
 `GitLab CI` `Terraform` `Python 3.12` `Checkov` `Trivy` `OIDC`
 
+Completed 5-stage hands-on cybersecurity roadmap. Each lab is a separate
+repository with notes and evidence from that stage.
+
+[How Systems Talk](https://github.com/asadyare/how-systems-talk)
+
+Stage 1 networking lab:
+Linux, TCP/IP, DNS, HTTP, TLS, and cookie and session behaviour, captured
+with Wireshark and Burp Suite. An offline Python analyser,
+`scripts/pcap_summary.py`, reads committed pcaps and reports DNS queries,
+TCP handshake candidates, and plaintext HTTP request lines. It does not
+sniff live traffic or decrypt TLS. CI runs pytest, a screenshot metadata
+check, and a Gitleaks scan of the full Git history.
+
+Scope: network interfaces and routes, DNS lookup, TCP handshake and
+teardown, TLS certificate checks, login token storage, and cookie
+attributes versus Local Storage.
+
+Tools: pytest, Gitleaks, and the offline pcap summary script.
+
+`Linux` `Wireshark` `Burp Suite` `Python` `TCP/IP` `TLS`
+
+[JWT Auth Lab](https://github.com/asadyare/jwt-auth-lab)
+
+Stage 2 identity lab:
+A FastAPI login service issues HS256 JWTs from scratch. The lab covers
+authentication versus authorisation, least privilege, and an OAuth 2.0
+authorisation-code flow with PKCE against a local Keycloak realm, plus
+OIDC state and nonce checks. A stolen-token replay shows that a copied
+bearer token still works after client-side logout. Hardening adds
+signature and algorithm checks, owner and role checks, `jti` revocation,
+refresh-token rotation, and pytest security tests. CI runs those tests,
+pip-audit, and a digest-pinned Gitleaks scan.
+
+Scope: JWT login, BOLA and BFLA checks, stolen-token replay, logout and
+refresh-token reuse, OAuth 2.0 and OIDC, and MFA limits on a stolen token.
+
+Tools: pytest, pip-audit, Gitleaks, FastAPI, and Keycloak.
+
+`IAM` `OAuth 2.0` `OIDC` `JWT` `Python`
+
+[OWASP Break-and-Fix Lab](https://github.com/asadyare/owasp-break-fix-lab)
+
+Stage 3 application security lab:
+OWASP Top 10 bugs for SQL injection, stored XSS, SSRF, and IDOR are
+reproduced in a FastAPI app, proven with failing pytest cases, and fixed
+in application code. Semgrep and OWASP ZAP were run against the planted
+bugs and compared with manual testing. SHA-pinned GitHub Actions run
+pytest, Semgrep with `--error`, Gitleaks, and pip-audit on push and pull
+request.
+
+Scope: SQL injection, stored XSS, IDOR, SSRF, scanner coverage from the
+Semgrep and ZAP comparison, and CI regression checks for the application
+fixes.
+
+Tools: pytest, Semgrep, OWASP ZAP, Gitleaks, and pip-audit.
+
+`OWASP Top 10` `Semgrep` `OWASP ZAP` `GitHub Actions` `Python`
+
+[Kubernetes & Cloud Hardening Lab](https://github.com/asadyare/k8s-cloud-hardening-lab)
+
+Stage 4 Kubernetes and cloud hardening lab:
+A local Minikube cluster with Calico runs Kubernetes Goat. A privileged
+container escape is replaced with a SHA256-pinned Chainguard image that
+runs as non-root, with a read-only root filesystem and all capabilities
+dropped. Wildcard RBAC is replaced with a namespace-scoped Role. Secrets
+move from plaintext environment values to AWS Secrets Manager, IRSA, and
+External Secrets Operator. Calico default-deny ingress NetworkPolicies
+block untrusted pod traffic. Hardened Terraform covers least-privilege
+IAM, S3 public access block and KMS encryption, security-group-to-security-group
+Postgres, and encrypted EBS. SHA-pinned GitHub Actions run Trivy, Checkov,
+and Gitleaks. An active `protect-main` ruleset requires those checks
+before merge.
+
+Scope: container escape and non-root hardening, RBAC wildcard fix, secrets
+with IRSA, default-deny NetworkPolicies, Terraform IAM, S3, security group,
+and KMS hardening, and a fail-closed CI gate.
+
+Tools: Trivy, Checkov, Gitleaks, and GitHub Actions.
+
+`Kubernetes` `Calico` `Terraform` `AWS IAM` `Trivy` `Checkov` `Gitleaks` `GitHub Actions`
+
+[Detection & Response Lab](https://github.com/asadyare/detection-response-lab)
+
+Stage 5 detection and response lab:
+A local Docker Compose SIEM runs Nginx, Promtail, Loki, and Grafana on
+`127.0.0.1`. Benign fixtures and a 4-stage attack chain feed 6 Sigma rules
+and Loki LogQL alerts mapped to MITRE ATT&CK. Falco runs live with
+`modern_ebpf` and custom container rules, with false-positive notes from
+Docker Desktop healthchecks. AWS CloudTrail fixtures cover IAM persistence,
+privilege escalation, and `StopLogging`. A Python script builds a unified
+UTC incident timeline, and a NIST SP 800-61 runbook covers compromised
+account and IAM response. SHA-pinned GitHub Actions replay the fixtures,
+validate Falco rules, and run Gitleaks. An active `protect-main` ruleset
+requires those checks before merge.
+
+Scope: SIEM log collection, brute force, web exploit probes, sensitive
+path reconnaissance, bulk export, container runtime detection, CloudTrail
+IAM and logging detections, incident timeline, and the IR runbook.
+
+Tools: Sigma validation, fixture replay, Falco rule validation, and Gitleaks.
+
+`Loki` `Promtail` `Grafana` `Sigma` `Falco` `CloudTrail` `MITRE ATT&CK` `NIST SP 800-61` `GitHub Actions`
+
 [Frontend Application](https://github.com/asadyare/portfolio-frontend)
 
 Cloudflare Pages:
